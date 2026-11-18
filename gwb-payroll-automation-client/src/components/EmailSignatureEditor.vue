@@ -100,6 +100,8 @@ watch(() => props.modelValue, (newValue) => {
 
 // Predefined signature templates with proper typing
 const signatureTemplates = ref<SignatureTemplate[]>([
+  // ponytail: legacy templates hidden to avoid confusion; restore by uncommenting
+  /*
   {
     title: 'Finance UK (Scott)',
     html: `<table style="width: 704px;">
@@ -179,40 +181,45 @@ const signatureTemplates = ref<SignatureTemplate[]>([
 </table>
 `
   },
+  */
   {
-    title: 'GWB Entertainment (Luis)',
+    title: 'Griffin Williams Entertainment (Luis)',
     html: `<table style="width: 704px;">
   <tbody>
     <tr style="height: 21px;">
       <td style="height: 21px; width: 130px;" rowspan="2">
-        <a href="http://www.gwbentertainment.com/">
-          <img height="73" width="120" src="https://i.imgur.com/Vk5yV7R.jpg" />
+        <a href="https://www.griffinwilliamsentertainment.com/">
+          <img height="75" width="140" src="https://griffinwilliamsentertainment.com/wp-content/email-signatures/GWE_Cropped_Logo_1089x579px.png" />
         </a>
       </td>
       <td style="height: 21px; width: 500px;">
         <span style="font-family:helvetica; font-size:14px">
           <b>Luis Ramon L. Yatco</b>
         </span>
-        <span style="font-family:helvetica; font-size:14px; color:#878787">
-          | <i>Production Assistant</i>
+        |
+        <span style="font-family:helvetica; font-size:14px">
+          Production Assistant <br>
+        </span>
+        <span style="font-family:helvetica; font-size:11px">
+          +44 203 903 8758 | <a href="https://www.griffinwilliamsentertainment.com">www.griffinwilliamsentertainment.com</a>
+          <br />
+          Griffin Williams Entertainment Limited
+          <br>
+          11 Russell Gardens Mews, London, W14 8EU, United Kingdom
         </span>
       </td>
     </tr>
-    <tr style="height: 21px;">
-      <td style="height: 21px; width: 500px;">
-        <span style="font-family:helvetica; font-size:12px; color:#878787">
-          +44 203 903 8758 | www.gwbentertainment.com
-          <br />
-          GWB Entertainment UK Ltd | 11 Russell Gardens Mews, London W14 8EU, United Kingdom
-          <br />
-          GWB Entertainment Pty Ltd | 50 Sir Donald Bradman Drive, Mile End, SA, 5031, Australia
-        </span>
-      </td>
-    </tr>
+  </tbody>
+</table>
+<table style="width: 500px;">
+  <tbody>
     <tr style="height: 30px;">
-      <td style="height: 30px; width: 500px;" colspan="2">
-        <span style="font-family:helvetica; font-size:8px; color:#878787">
-          IMPORTANT: The contents of this email and any attachments are confidential. It is strictly forbidden to share any part of this message with any third party, without a written consent of the sender. If you received this message by mistake, please reply to this message and follow with its deletion, so that we can ensure such a mistake does not occur in the future.
+      <td style="height: 30px; width: 300px;" colspan="2">
+        <span style="font-family:helvetica; font-size:8px">
+          IMPORTANT: The contents of this email and any attachments are confidential. It is strictly
+          forbidden to share any part of this message with any third party, without a written consent
+          of the sender. If you received this message by mistake, please reply to this message and
+          follow with its deletion, so that we can ensure such a mistake does not occur in the future.
         </span>
       </td>
     </tr>
@@ -220,45 +227,94 @@ const signatureTemplates = ref<SignatureTemplate[]>([
 </table>`
   },
   {
-    title: 'GWB Entertainment (Scott)',
+    title: 'Griffin Williams Entertainment (Scott)',
     html: `<table style="width: 704px;">
   <tbody>
     <tr style="height: 21px;">
       <td style="height: 21px; width: 130px;" rowspan="2">
-        <a href="http://www.gwbentertainment.com/">
-          <img height="73" width="120" src="https://i.imgur.com/Vk5yV7R.jpg" />
+        <a href="https://www.griffinwilliamsentertainment.com/">
+          <img height="75" width="140" src="https://griffinwilliamsentertainment.com/wp-content/email-signatures/GWE_Cropped_Logo_1089x579px.png" />
         </a>
       </td>
       <td style="height: 21px; width: 500px;">
         <span style="font-family:helvetica; font-size:14px">
           <b>Scott Garson CA(SA)</b>
         </span>
-        <span style="font-family:helvetica; font-size:14px; color:#878787">
-          | <i>Head of Finance</i>
+        |
+        <span style="font-family:helvetica; font-size:14px">
+          Head of Finance <br>
+        </span>
+        <span style="font-family:helvetica; font-size:11px">
+          +44 203 903 8758 | <a href="https://www.griffinwilliamsentertainment.com">www.griffinwilliamsentertainment.com</a>
+          <br />
+          Griffin Williams Entertainment Limited
+          <br>
+          11 Russell Gardens Mews, London, W14 8EU, United Kingdom
         </span>
       </td>
     </tr>
-    <tr style="height: 21px;">
-      <td style="height: 21px; width: 500px;">
-        <span style="font-family:helvetica; font-size:12px; color:#878787">
-          +44 203 903 8758 | www.gwbentertainment.com
-          <br />
-          GWB Entertainment UK Ltd | 11 Russell Gardens Mews, London W14 8EU, United Kingdom
-          <br />
-          GWB Entertainment Pty Ltd | 50 Sir Donald Bradman Drive, Mile End, SA, 5031, Australia
-        </span>
-      </td>
-    </tr>
+  </tbody>
+</table>
+<table style="width: 500px;">
+  <tbody>
     <tr style="height: 30px;">
-      <td style="height: 30px; width: 500px;" colspan="2">
-        <span style="font-family:helvetica; font-size:8px; color:#878787">
-          IMPORTANT: The contents of this email and any attachments are confidential. It is strictly forbidden to share any part of this message with any third party, without a written consent of the sender. If you received this message by mistake, please reply to this message and follow with its deletion, so that we can ensure such a mistake does not occur in the future.
+      <td style="height: 30px; width: 300px;" colspan="2">
+        <span style="font-family:helvetica; font-size:8px">
+          IMPORTANT: The contents of this email and any attachments are confidential. It is strictly
+          forbidden to share any part of this message with any third party, without a written consent
+          of the sender. If you received this message by mistake, please reply to this message and
+          follow with its deletion, so that we can ensure such a mistake does not occur in the future.
         </span>
       </td>
     </tr>
   </tbody>
 </table>`
   },
+  {
+    title: 'Griffin Williams Entertainment (Generic)',
+    html: `<table style="width: 704px;">
+  <tbody>
+    <tr style="height: 21px;">
+      <td style="height: 21px; width: 130px;" rowspan="2">
+        <a href="https://www.griffinwilliamsentertainment.com/">
+          <img height="75" width="140" src="https://griffinwilliamsentertainment.com/wp-content/email-signatures/GWE_Cropped_Logo_1089x579px.png" />
+        </a>
+      </td>
+      <td style="height: 21px; width: 500px;">
+        <span style="font-family:helvetica; font-size:14px">
+          <b>NAME</b>
+        </span>
+        |
+        <span style="font-family:helvetica; font-size:14px">
+          TITLE <br>
+        </span>
+        <span style="font-family:helvetica; font-size:11px">
+          +44 203 903 8758 | <a href="https://www.griffinwilliamsentertainment.com">www.griffinwilliamsentertainment.com</a>
+          <br />
+          Griffin Williams Entertainment Limited
+          <br>
+          11 Russell Gardens Mews, London, W14 8EU, United Kingdom
+        </span>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<table style="width: 500px;">
+  <tbody>
+    <tr style="height: 30px;">
+      <td style="height: 30px; width: 300px;" colspan="2">
+        <span style="font-family:helvetica; font-size:8px">
+          IMPORTANT: The contents of this email and any attachments are confidential. It is strictly
+          forbidden to share any part of this message with any third party, without a written consent
+          of the sender. If you received this message by mistake, please reply to this message and
+          follow with its deletion, so that we can ensure such a mistake does not occur in the future.
+        </span>
+      </td>
+    </tr>
+  </tbody>
+</table>`
+  },
+  /*
   {
     title: 'GWB Entertainment (Generic)',
     html: `<table style="width: 704px;">
@@ -299,6 +355,7 @@ const signatureTemplates = ref<SignatureTemplate[]>([
   </tbody>
 </table>`
   },
+  */
 ]);
 
 // Apply a template to the signature

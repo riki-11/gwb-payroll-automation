@@ -12,6 +12,7 @@ const emailBodyTemplates = ref([
            <p>Please find attached your payslip.</p>
            <p>For security reasons your payslip is password protected. Your password is your date of birth using the format DD-MM-YYYY.</p>
            <p>For example, if your date of birth is 28/12/1980, then your password would be 28-12-1980.</p>
+           <p>Please note that there seems to be a problem when attempting to open the PDF in Adobe Acrobat Reader, where the file does not open despite inputting the correct password. We recommend using Preview (on MacOS) or your web browser to view the document.</p>
            <p>If your password is not accepted please let me know.</p>
            <p>Best,</p>
            <p>Scott</p>`,
