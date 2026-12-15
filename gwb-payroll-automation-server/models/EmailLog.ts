@@ -13,4 +13,5 @@ export interface EmailLog {
     timeSent: string;      // Time that email was sent (including the local timezone)
     subject: string;       // Email subject line
     successful: boolean;   // Whether the email was sent successfully
+    test?: boolean;        // Written in TEST_MODE; never shown outside it
   }

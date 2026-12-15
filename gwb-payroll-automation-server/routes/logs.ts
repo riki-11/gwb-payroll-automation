@@ -2,6 +2,7 @@ import express, { Request, Response } from 'express';
 import { requireAuth } from '../middleware/authMiddleware';
 import cosmosDbService from '../services/cosmosDbService';
 import { EmailLog } from '../models/EmailLog';
+import { TEST_MODE } from '../testMode';
 
 const router = express.Router();
 
@@ -19,7 +20,7 @@ router.get('/logs/get-payslip-logs', requireAuth, async (req: Request, res: Resp
     }
     
     // Get all email logs using the service
-    const logs = await cosmosDbService.getAllEmailLogs(limit);
+    const logs = await cosmosDbService.getAllEmailLogs(limit, TEST_MODE);
     
     // Return the logs
     return res.status(200).json(logs);

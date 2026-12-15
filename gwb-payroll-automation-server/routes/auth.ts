@@ -7,17 +7,21 @@ import cosmosDbService from '../services/cosmosDbService';
 import { requireAuth } from '../middleware/authMiddleware';
 import { getSessionId, getUserInfo } from '../services/authService';
 import { UserSession } from '../models/UserSession';
+import { FAKE_SEND, TEST_LOGIN, TEST_LOGIN_EMAILS, TEST_MODE, TEST_USER } from '../testMode';
 
 dotenv.config();
 
 const router = express.Router();
 
-// MSAL configuration
+// MSAL configuration. In TEST_MODE with TEST_CLIENT_ID, sign-in uses that app registration
+// and personal Microsoft accounts (see testMode.ts).
+const tenant = TEST_LOGIN ? 'consumers' : process.env.MICROSOFT_TENANT_ID;
+const scopes = (TEST_LOGIN ? 'User.Read Mail.Send openid profile offline_access' : process.env.OAUTH_SCOPES!).split(' ');
 const msalConfig = {
   auth: {
-    clientId: process.env.MICROSOFT_CLIENT_ID!,
-    authority: `https://login.microsoftonline.com/${process.env.MICROSOFT_TENANT_ID}`,
-    clientSecret: process.env.MICROSOFT_CLIENT_SECRET!,
+    clientId: (TEST_LOGIN ? process.env.TEST_CLIENT_ID : process.env.MICROSOFT_CLIENT_ID)!,
+    authority: `https://login.microsoftonline.com/${tenant}`,
+    clientSecret: (TEST_LOGIN ? process.env.TEST_CLIENT_SECRET : process.env.MICROSOFT_CLIENT_SECRET)!,
   },
 };
 
@@ -68,8 +72,9 @@ const clearCookie = (res: Response, name: string) => {
 
 // Microsoft login
 router.get('/auth/login', async (req: Request, res: Response) => {
+  if (FAKE_SEND) return res.redirect(frontendOrigin);
   const authUrl = await msalClient.getAuthCodeUrl({
-    scopes: process.env.OAUTH_SCOPES!.split(' '),
+    scopes,
     redirectUri,
   });
 
@@ -87,7 +92,7 @@ router.get('/auth/callback', async (req: Request, res: Response) => {
   try {
     const tokenResponse = await msalClient.acquireTokenByCode({
       code: authCode,
-      scopes: process.env.OAUTH_SCOPES!.split(' '),
+      scopes,
       redirectUri,
     });
 
@@ -108,6 +113,10 @@ router.get('/auth/callback', async (req: Request, res: Response) => {
     }
 
     const userData = await userResponse.json();
+    const email: string = userData.mail || userData.userPrincipalName;
+    if (TEST_LOGIN && !TEST_LOGIN_EMAILS.includes(String(email).toLowerCase())) {
+      return res.status(403).send('Test mode: this account is not in TEST_LOGIN_EMAILS.');
+    }
 
     // Create a unique session ID
     const sessionId = uuidv4();
@@ -115,7 +124,7 @@ router.get('/auth/callback', async (req: Request, res: Response) => {
     // Store session in Cosmos DB
     const userSession: UserSession = {
       id: sessionId,
-      email: userData.mail || userData.userPrincipalName,
+      email,
       name: userData.displayName,
       accessToken,
       refreshToken,
@@ -141,6 +150,7 @@ router.get('/auth/callback', async (req: Request, res: Response) => {
 
 // Logout 
 router.get('/auth/logout', async (req: Request, res: Response) => {
+  if (FAKE_SEND) return res.redirect(frontendOrigin);
   try {
     // Get session ID from cookie and delete from database
     const sessionId = getSessionId(req);
@@ -153,7 +163,7 @@ router.get('/auth/logout', async (req: Request, res: Response) => {
     clearCookie(res, 'sessionId');
     
     // Redirect to Microsoft logout endpoint, then back to homepage
-    const logoutUrl = `https://login.microsoftonline.com/${process.env.MICROSOFT_TENANT_ID}/oauth2/v2.0/logout`;
+    const logoutUrl = `https://login.microsoftonline.com/${tenant}/oauth2/v2.0/logout`;
     res.redirect(`${logoutUrl}?post_logout_redirect_uri=${frontendOrigin}`);
   } catch (error) {
     console.error('Error during logout:', error);
@@ -185,6 +195,7 @@ router.get('/auth/get-current-user', requireAuth, async (req: Request, res: Resp
 
 // Check authentication status (public route)
 router.get('/auth/status', async (req: Request, res: Response) => {
+  if (FAKE_SEND) return res.json({ isAuthenticated: true, testMode: true, fakeSend: true, ...TEST_USER });
   try {
     // Use authService to check authentication
     const userInfo = await getUserInfo(req);
@@ -201,6 +212,7 @@ router.get('/auth/status', async (req: Request, res: Response) => {
     // User is authenticated
     res.json({
       isAuthenticated: true,
+      testMode: TEST_MODE,
       name: userInfo.name,
       email: userInfo.email
     });
@@ -226,7 +238,7 @@ router.post('/auth/refresh-token', requireAuth, async (req: Request, res: Respon
     // Use MSAL to get a new access token using the refresh token
     const tokenResponse = await msalClient.acquireTokenByRefreshToken({
       refreshToken: userSession.refreshToken,
-      scopes: process.env.OAUTH_SCOPES!.split(' '),
+      scopes,
     });
     
     if (!tokenResponse || !tokenResponse.accessToken) {
