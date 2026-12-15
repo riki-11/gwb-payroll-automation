@@ -8,6 +8,7 @@ export type Production = ProductionRules & {
   companyAddress: string[];
   productionTitle: string;
   dateLabel: string;
+  emailSubject: string; // {period} becomes the payment period
 };
 
 // Item code -> label, in the order the payslip template lists them (rows 16-42).
@@ -50,6 +51,7 @@ export const PRODUCTIONS: Production[] = [
     companyAddress: ['11 Russell Gardens Mews', 'London W14 8EU'],
     productionTitle: 'MATILDA THE MUSICAL - INTERNATIONAL TOUR',
     dateLabel: 'Payslip created on',
+    emailSubject: 'Matilda The Musical UK and Ireland Tour - Payslip w/c {period}',
     currency: '', // the Matilda template prints net payment with no symbol
     labels: LABELS,
   },
@@ -61,6 +63,7 @@ export const PRODUCTIONS: Production[] = [
     companyAddress: ['6 Catherine Street', 'London WC2B 5JY', 'United Kingdom'],
     productionTitle: 'THE PHANTOM OF THE OPERA - INTERNATIONAL TOUR',
     dateLabel: 'Date',
+    emailSubject: 'POTO Payslip - Period ending {period}',
     currency: '$',
     labels: { ...LABELS, ALLOW: 'Additional Allowance' },
   },

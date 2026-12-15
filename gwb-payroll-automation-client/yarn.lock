@@ -520,16 +520,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tiptap/extension-color@npm:^2.27.3":
-  version: 2.27.3
-  resolution: "@tiptap/extension-color@npm:2.27.3"
-  peerDependencies:
-    "@tiptap/core": ^2.7.0
-    "@tiptap/extension-text-style": ^2.7.0
-  checksum: 8065ae7ef71981a1229779f57570e3d7e60cdfaa42414a0ea959e157b9e22d5a5f4da929043542cc9abff07dc1af129a7c45928d4c985fcd95b832371a2253ab
-  languageName: node
-  linkType: hard
-
 "@tiptap/extension-document@npm:^2.27.3":
   version: 2.27.3
   resolution: "@tiptap/extension-document@npm:2.27.3"
@@ -609,33 +599,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tiptap/extension-image@npm:^2.27.3":
-  version: 2.27.3
-  resolution: "@tiptap/extension-image@npm:2.27.3"
-  peerDependencies:
-    "@tiptap/core": ^2.7.0
-  checksum: cd39f3c7be532443c9b2f634cf7793a1a8bcbd53760381353f5292f3e1b01b4b33b585238797c7a1e95454107af830ccd6bc289596cab8ec2cf25aeb6f9ad08e
-  languageName: node
-  linkType: hard
-
 "@tiptap/extension-italic@npm:^2.27.3":
   version: 2.27.3
   resolution: "@tiptap/extension-italic@npm:2.27.3"
   peerDependencies:
     "@tiptap/core": ^2.7.0
   checksum: 3b776cb8f12bbbef1176310ac1be0a19975125218b470877ac956f02ae802646196e46650e122b041cd89cad56bd011604f76d07d5973d3e0c2ae2fc670d0ad5
-  languageName: node
-  linkType: hard
-
-"@tiptap/extension-link@npm:^2.27.3":
-  version: 2.27.3
-  resolution: "@tiptap/extension-link@npm:2.27.3"
-  dependencies:
-    linkifyjs: "npm:^4.3.2"
-  peerDependencies:
-    "@tiptap/core": ^2.7.0
-    "@tiptap/pm": ^2.7.0
-  checksum: 67b4e0ab85f8f76ee9101996c1844a3c42f42a6dc8fd60b3ed690687aa5dd38e0626275550dd16a242a5e1449ed36481f195d47fcb073dadd87fa61ca490eb2b
   languageName: node
   linkType: hard
 
@@ -675,43 +644,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tiptap/extension-table-cell@npm:^2.27.3":
-  version: 2.27.3
-  resolution: "@tiptap/extension-table-cell@npm:2.27.3"
-  peerDependencies:
-    "@tiptap/core": ^2.7.0
-  checksum: abbe3f9872c2d46980ef6084cef88cabf9a726e83322c4812ce82ec9b6c948f25b5572898a83a175d75a9d14435b483d7fb860e8d2f972f5a43b698ac074b3bf
-  languageName: node
-  linkType: hard
-
-"@tiptap/extension-table-header@npm:^2.27.3":
-  version: 2.27.3
-  resolution: "@tiptap/extension-table-header@npm:2.27.3"
-  peerDependencies:
-    "@tiptap/core": ^2.7.0
-  checksum: 541faf325f4e4e8517176f11b92884e06340dabe6987ebaa142fd85e74855be26c30def3355a237bd232e625a7cd3cf5db25a941f4b1cf25e7ca999a48e8fcdb
-  languageName: node
-  linkType: hard
-
-"@tiptap/extension-table-row@npm:^2.27.3":
-  version: 2.27.3
-  resolution: "@tiptap/extension-table-row@npm:2.27.3"
-  peerDependencies:
-    "@tiptap/core": ^2.7.0
-  checksum: 80fa4cc564682e31a7ce4af0b261e72fb193783d89d8966cb58ce8ca43d6442a0e1fd8af20217debdc104a46172163c8c78a9b8618b91a3141b0add0e40f986f
-  languageName: node
-  linkType: hard
-
-"@tiptap/extension-table@npm:^2.27.3":
-  version: 2.27.3
-  resolution: "@tiptap/extension-table@npm:2.27.3"
-  peerDependencies:
-    "@tiptap/core": ^2.7.0
-    "@tiptap/pm": ^2.7.0
-  checksum: ca906009affb82b6e272590a0b7ec20c2818f180dd5962ddc93d019cb88482883447fcf9ea54d96462af0d494577c25abb570bd46087c2b2c9532f1dfd658639
-  languageName: node
-  linkType: hard
-
 "@tiptap/extension-text-style@npm:^2.27.3":
   version: 2.27.3
   resolution: "@tiptap/extension-text-style@npm:2.27.3"
@@ -727,15 +659,6 @@ __metadata:
   peerDependencies:
     "@tiptap/core": ^2.7.0
   checksum: 7971a20b22aca08528eee354e1b7ffd7ecf8bf5e3930e64d55a6ed163d57ca719486b376d4049a9b5b1aadc73648f21b5987180a680ee710695dc9ae5a422e07
-  languageName: node
-  linkType: hard
-
-"@tiptap/extension-underline@npm:^2.27.3":
-  version: 2.27.3
-  resolution: "@tiptap/extension-underline@npm:2.27.3"
-  peerDependencies:
-    "@tiptap/core": ^2.7.0
-  checksum: f9b179913c676520c609f7d6254a699407fcd9c5908874517c1e334cfbee0916e1dc128f9473b2af0198d440a21fca96d34c1e1288256b07c391a5c26fbe5ca4
   languageName: node
   linkType: hard
 
@@ -1517,15 +1440,6 @@ __metadata:
     "@cantoo/pdf-lib": "npm:^2.11.1"
     "@mdi/font": "npm:^7.4.47"
     "@tiptap/core": "npm:^2.27.3"
-    "@tiptap/extension-color": "npm:^2.27.3"
-    "@tiptap/extension-image": "npm:^2.27.3"
-    "@tiptap/extension-link": "npm:^2.27.3"
-    "@tiptap/extension-table": "npm:^2.27.3"
-    "@tiptap/extension-table-cell": "npm:^2.27.3"
-    "@tiptap/extension-table-header": "npm:^2.27.3"
-    "@tiptap/extension-table-row": "npm:^2.27.3"
-    "@tiptap/extension-text-style": "npm:^2.27.3"
-    "@tiptap/extension-underline": "npm:^2.27.3"
     "@tiptap/pm": "npm:^2.27.3"
     "@tiptap/starter-kit": "npm:^2.27.3"
     "@tiptap/vue-3": "npm:^2.27.3"
@@ -1674,13 +1588,6 @@ __metadata:
   dependencies:
     uc.micro: "npm:^2.0.0"
   checksum: 1cdfe9886896fec33b7b4832f2d327a62cec3b1dc00f36f306af58e9a1a82098cfa913141d7fac18976e5f45813b64b277949b519ef0713b2f8df42546f4f499
-  languageName: node
-  linkType: hard
-
-"linkifyjs@npm:^4.3.2":
-  version: 4.4.0
-  resolution: "linkifyjs@npm:4.4.0"
-  checksum: 0ddef5f2468194640746162dea069770fc7e052e6bb91a81586110c7aaeda66c350f47e27a3b10d953c8922ca3eaf68f291f0a8a0f63d7d79b95a369975c6618
   languageName: node
   linkType: hard
 

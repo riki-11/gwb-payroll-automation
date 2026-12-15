@@ -62,7 +62,7 @@ textarea.inp { height: auto; }
 .t th:first-child, .t td:first-child { padding-left: 20px; }
 .t thead th { background: var(--bg-app); border-top: 1px solid var(--border-default); padding-top: 9px; padding-bottom: 9px; font-size: 12.5px; font-weight: 500; color: var(--text-secondary); }
 .t tbody th { font-weight: 600; color: var(--text-strong); }
-.num { text-align: right; font-variant-numeric: tabular-nums; }
+.num, .t .num { text-align: right; font-variant-numeric: tabular-nums; }
 
 .scrim { position: fixed; inset: 0; z-index: 2000; background: var(--bg-scrim); display: flex; align-items: flex-start; justify-content: center; padding: 90px 16px; overflow-y: auto; }
 .dlg { background: var(--bg-surface); border-radius: 16px; box-shadow: var(--shadow-dialog); display: flex; flex-direction: column; overflow: hidden; width: 100%; }
