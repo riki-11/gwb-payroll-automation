@@ -14,7 +14,7 @@ const attention = computed(() => [
   ...props.sheetProblems.map((text) => ({ key: text, no: 'Sheet', text, row: undefined as Row | undefined, soft: false })),
   ...props.rows.flatMap((r) => [
     ...r.problems.map((p) => ({ key: r.no + p.text, no: r.no, text: p.text, row: undefined as Row | undefined, soft: !p.blocking })),
-    ...(r.status === 'failed' && !props.sending ? [{ key: r.no + 'failed', no: r.no, text: 'Email failed', row: r, soft: false }] : []),
+    ...(r.status === 'failed' && !props.sending ? [{ key: r.no + 'failed', no: r.no, text: r.sendError ?? 'Email failed', row: r, soft: false }] : []),
   ]),
 ]);
 </script>

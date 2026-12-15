@@ -24,6 +24,7 @@ router.beforeEach(async () => {
       const { data } = await checkAuthStatus();
       if (data.isAuthenticated) user.setUserInfo(data.email, data.name);
       user.testMode = !!data.testMode;
+      user.fakeSend = !!data.fakeSend;
     } catch (e) {
       console.error('Could not check login status', e);
     }

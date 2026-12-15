@@ -11,6 +11,7 @@ export type Row = Payslip & {
   locked?: Uint8Array;
   checked: boolean;
   status: Status;
+  sendError?: string; // why the server refused the last send, when it says
 };
 
 /** Today in London as DD-MM-YYYY, like the Apps Script. */

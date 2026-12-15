@@ -118,8 +118,12 @@ async function send(list: Row[]) {
       await sendPayslipEmail(fd);
       r.status = 'sent';
       r.checked = false;
-    } catch {
+      r.sendError = undefined;
+    } catch (e) {
       r.status = 'failed';
+      r.sendError = (e as { response?: { status?: number; data?: { message?: string } } }).response?.status === 403
+        ? (e as { response: { data?: { message?: string } } }).response.data?.message
+        : undefined;
     }
   }
   sending.value = false;

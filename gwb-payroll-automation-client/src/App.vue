@@ -11,13 +11,15 @@ const logoutUrl = `${import.meta.env.VITE_API_BASE_URL}/auth/logout`;
 
 <template>
   <v-app>
-    <div v-if="user.testMode" class="test" role="status">Test mode — no login, emails are not sent, the log shows test sends only</div>
+    <div v-if="user.testMode" class="test" role="status">
+      Test mode — {{ user.fakeSend ? 'no login, emails are not sent' : 'emails go only to the test recipient list' }}; the log shows test sends only
+    </div>
     <header class="band">
       <span class="wordmark">GRIFFIN WILLIAMS</span>
       <span class="wordmark-sub">ENTERTAINMENT</span>
       <span class="sp"></span>
       <span class="who" v-if="user.getUserName">{{ user.getUserName }}</span>
-      <a v-if="!user.testMode" class="lnk" :href="logoutUrl">Log out</a>
+      <a v-if="!user.fakeSend" class="lnk" :href="logoutUrl">Log out</a>
     </header>
     <main class="page">
       <div class="top">

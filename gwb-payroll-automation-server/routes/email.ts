@@ -5,7 +5,7 @@ import { sendEmailWithAttachment } from '../services/microsoftGraphService';
 import { EmailLog } from '../models/EmailLog';
 import multer from 'multer';
 import cosmosDbService from '../services/cosmosDbService';
-import { TEST_MODE, TEST_USER } from '../testMode';
+import { FAKE_SEND, TEST_LOGIN, TEST_MODE, TEST_USER, notTestRecipients } from '../testMode';
 
 const router = express.Router();
 
@@ -17,13 +17,13 @@ const upload = multer({ storage });
 router.post('/email/send-payslip', requireAuth, upload.single('file'), async (req: Request, res: Response) => {
   try {
     // Use authService to get access token instead of req.user
-    const accessToken = TEST_MODE ? '' : await getAccessToken(req);
-    if (!TEST_MODE && !accessToken) {
+    const accessToken = FAKE_SEND ? '' : await getAccessToken(req);
+    if (!FAKE_SEND && !accessToken) {
       return res.status(401).json({ error: "Can't send email. No access token." });
     }
 
     // Get user info for logging purposes
-    const userInfo = TEST_MODE ? TEST_USER : await getUserInfo(req);
+    const userInfo = FAKE_SEND ? TEST_USER : await getUserInfo(req);
     if (!userInfo) {
       return res.status(401).json({ error: "Can't send email. User not authenticated." });
     }
@@ -56,9 +56,13 @@ router.post('/email/send-payslip', requireAuth, upload.single('file'), async (re
     const date = now.toISOString().split('T')[0]; // "YYYY-MM-DD"
     const timeSent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
     let success = false;
+    // A real test send only goes to TEST_RECIPIENTS; anything else is refused before sending.
+    const refused = TEST_LOGIN ? notTestRecipients(to) : [];
 
     try {
-      if (TEST_MODE) {
+      if (refused.length) {
+        console.warn(`Test mode: refused ${refused.length} address(es) not in TEST_RECIPIENTS`);
+      } else if (FAKE_SEND) {
         // Nothing leaves the server. An address starting with "fail" fails, to exercise Retry.
         await new Promise((r) => setTimeout(r, 500));
         success = !to.some((a) => a.toLowerCase().startsWith('fail'));
@@ -101,7 +105,9 @@ router.post('/email/send-payslip', requireAuth, upload.single('file'), async (re
       console.error('Failed to create email log:', error);
     }
 
-    if (success) {
+    if (refused.length) {
+      res.status(403).json({ success: false, message: `Not in TEST_RECIPIENTS: ${refused.join(', ')}` });
+    } else if (success) {
       res.status(200).json({ 
         success: true,
         message: 'Email sent and logged successfully.' 
