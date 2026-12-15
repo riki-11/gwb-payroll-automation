@@ -1,109 +1,67 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
-import { useRouter } from 'vue-router';
-import { useUserStore } from '../stores/userStore';
 import { fetchAllPayslipLogs } from '../api/api';
 
-interface EmailLog {
-    id?: string;           // Cosmos DB will generate this if not provided
-    senderName: string;    // Name of user who sent the email
-    senderEmail: string;   // Email address of user who sent email
-    recipientName: string; // Name of worker recipient
-    recipientEmail: string;// Email address of worker recipient
-    recipientWorkerNum: string; // Worker no. of recipient
-    recipientPayslipFile: string; // Filename of payslip that is sent
-    date: string;          // Date that email was sent (YYYY-MM-DD format)
-    timeSent: string;      // Time that email was sent (including the local timezone)
-    subject: string;       // Email subject line
-    successful: boolean;   // Whether the email was sent successfully
-  }
+// Fields written by the server's /email/send-payslip route (newest first).
+type EmailLog = {
+  id: string;
+  recipientName: string;
+  recipientEmail: string;
+  recipientWorkerNum: string;
+  date: string; // YYYY-MM-DD
+  timeSent: string;
+  successful: boolean;
+};
 
-const router = useRouter();
-const userStore = useUserStore();
-const isAuthenticated = ref(false);
-
-const emailLogs = ref<EmailLog[]>([]);
-const isLoading = ref(true);
-const headers = [
-  { title: 'Successful', value: 'successful'},
-  { title: 'Sender', value: 'senderName', sortable: true},
-  { title: 'Recipient', value: 'recipientName', sortable: true },
-  { title: 'Email', value: 'recipientEmail', sortable: true },
-  { title: 'Worker No.', value: 'recipientWorkerNum', sortable: true },
-  { title: 'Payslip File', value: 'recipientPayslipFile' },
-  { title: 'Date', value: 'date', sortable: true },
-  { title: 'Time Sent', value: 'timeSent', sortable: true },
-  { title: 'Batch Size', value: 'batchSize' },
-  { title: 'Batch Item No.', value: 'batchItemNum' },
-  { title: 'Batch ID', value: 'batchId' },
-];
-
-const search = ref('');
-
-const fetchEmailLogs = async () => {
-    await fetchAllPayslipLogs()
-        .then((response) => {
-            emailLogs.value = response.data;
-            isLoading.value = false;
-        })
-        .catch((error) => {
-            console.error('Error fetching email logs:', error);
-            isLoading.value = false;
-        });
-
-    console.log('Email logs:', emailLogs.value);
-}
+const logs = ref<EmailLog[]>([]);
+const loading = ref(true);
+const error = ref('');
 
 onMounted(async () => {
-  // Check if user is authenticated
-  if (!userStore.getUserEmail) {
-    // Redirect to home or login page if not authenticated
-    router.push('/');
-    return;
+  try {
+    logs.value = (await fetchAllPayslipLogs()).data;
+  } catch {
+    error.value = 'Could not load the log. Try again in a moment.';
+  } finally {
+    loading.value = false;
   }
-  isAuthenticated.value = true;
-  await fetchEmailLogs();
 });
 </script>
 
 <template>
-    <div v-if="isAuthenticated" class="p-6">
-      <h1 class="py-6 text-2xl font-bold">Payslip Email Logs</h1>
-  
-      <div v-if="isLoading" class="mb-4">
-        <v-progress-circular indeterminate color="primary" size="32"></v-progress-circular>
-        <span>Fetching payslip logs...</span>
-      </div>
-
-      <v-card>
-        <v-card-text>
-          <v-text-field
-            v-model="search"
-            label="Search logs"
-            prepend-inner-icon="mdi-magnify"
-            class="mb-4"
-            clearable
-          />
-          <v-data-table
-            :headers="headers"
-            :items="emailLogs"
-            :loading="isLoading"
-            v-model:search="search"
-            class="elevation-1"
-            fixed-header
-            height="600px"
-            item-value="id"
-          >
-            <template #item.successful="{ item }">
-              <v-chip :color="item.successful ? 'green' : 'red'" dark>
-                {{ item.successful ? 'Yes' : 'No' }}
-              </v-chip>
-            </template>
-            <template #no-data>
-              <v-alert type="info">No email logs found.</v-alert>
-            </template>
-          </v-data-table>
-        </v-card-text>
-      </v-card>
+  <section class="card">
+    <div class="head"><h3>Sent payslips</h3></div>
+    <div v-if="loading" class="empty muted">Loading…</div>
+    <div v-else-if="error" role="alert" class="empty">{{ error }}</div>
+    <div v-else-if="!logs.length" class="empty"><b>Nothing sent yet</b></div>
+    <div v-else class="scroll">
+      <table class="t">
+        <thead>
+          <tr>
+            <th scope="col" style="width: 16%">Time</th>
+            <th scope="col" style="width: 12%">Worker</th>
+            <th scope="col" style="width: 24%">Name</th>
+            <th scope="col" style="width: 34%">Sent to</th>
+            <th scope="col" style="width: 14%">Result</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="l in logs" :key="l.id">
+            <td class="muted">{{ l.date }} {{ l.timeSent }}</td>
+            <th scope="row">{{ l.recipientWorkerNum }}</th>
+            <td>{{ l.recipientName }}</td>
+            <td>{{ l.recipientEmail }}</td>
+            <td><span class="pill" :class="l.successful ? 'c-sent' : 'c-bad'">{{ l.successful ? 'Sent' : 'Failed' }}</span></td>
+          </tr>
+        </tbody>
+      </table>
     </div>
-  </template>
+  </section>
+</template>
+
+<style scoped>
+.head { padding: 12px 20px; }
+.empty { padding: 40px 20px; text-align: center; border-top: 1px solid var(--border-default); }
+.empty b { font-size: 15px; font-weight: 600; color: var(--text-strong); }
+.scroll { overflow-x: auto; }
+</style>
