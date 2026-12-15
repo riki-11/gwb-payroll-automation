@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router';
-import Home from '../components/Home.vue';
+import SendPage from '../components/send/SendPage.vue';
 import PayslipLogsPage from '../components/PayslipLogsPage.vue';
 import { useUserStore } from '../stores/userStore';
 import { checkAuthStatus } from '../api/api';
@@ -9,7 +9,7 @@ const backendUrl = import.meta.env.VITE_API_BASE_URL;
 const router = createRouter({
   history: createWebHistory(),
   routes: [
-    { path: '/', component: Home },
+    { path: '/', component: SendPage },
     { path: '/logs', component: PayslipLogsPage, alias: '/payslip-logs' },
     { path: '/:rest(.*)*', redirect: '/' },
   ],
