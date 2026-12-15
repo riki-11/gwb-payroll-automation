@@ -5,6 +5,7 @@ import { sendEmailWithAttachment } from '../services/microsoftGraphService';
 import { EmailLog } from '../models/EmailLog';
 import multer from 'multer';
 import cosmosDbService from '../services/cosmosDbService';
+import { TEST_MODE, TEST_USER } from '../testMode';
 
 const router = express.Router();
 
@@ -16,13 +17,13 @@ const upload = multer({ storage });
 router.post('/email/send-payslip', requireAuth, upload.single('file'), async (req: Request, res: Response) => {
   try {
     // Use authService to get access token instead of req.user
-    const accessToken = await getAccessToken(req);
-    if (!accessToken) {
+    const accessToken = TEST_MODE ? '' : await getAccessToken(req);
+    if (!TEST_MODE && !accessToken) {
       return res.status(401).json({ error: "Can't send email. No access token." });
     }
 
     // Get user info for logging purposes
-    const userInfo = await getUserInfo(req);
+    const userInfo = TEST_MODE ? TEST_USER : await getUserInfo(req);
     if (!userInfo) {
       return res.status(401).json({ error: "Can't send email. User not authenticated." });
     }
@@ -32,7 +33,11 @@ router.post('/email/send-payslip', requireAuth, upload.single('file'), async (re
     }
 
     // Extract request body parameters
-    const to = req.body.to;
+    // One payslip can go to several addresses (comma, semicolon or space separated).
+    const to: string[] = String(req.body.to ?? '').split(/[\s,;]+/).filter(Boolean);
+    if (!to.length) {
+      return res.status(400).json({ error: 'No recipient' });
+    }
     const subject = req.body.subject;
     const html = req.body.html || '';
     const workerNum = req.body.workerNum;
@@ -53,16 +58,21 @@ router.post('/email/send-payslip', requireAuth, upload.single('file'), async (re
     let success = false;
 
     try {
-      const result = await sendEmailWithAttachment(
-        accessToken,
-        to,
-        subject,
-        html,
-        attachment, // This is already an ArrayBuffer-like type
-        filename
-      );
-
-      success = result.success;
+      if (TEST_MODE) {
+        // Nothing leaves the server. An address starting with "fail" fails, to exercise Retry.
+        await new Promise((r) => setTimeout(r, 500));
+        success = !to.some((a) => a.toLowerCase().startsWith('fail'));
+      } else {
+        const result = await sendEmailWithAttachment(
+          accessToken!,
+          to,
+          subject,
+          html,
+          attachment, // This is already an ArrayBuffer-like type
+          filename
+        );
+        success = result.success;
+      }
     } catch (error) {
       console.error('Error sending email:', error);
     }
@@ -72,7 +82,7 @@ router.post('/email/send-payslip', requireAuth, upload.single('file'), async (re
       senderName: senderName,
       senderEmail: senderEmail,
       recipientName: workerName,
-      recipientEmail: to,
+      recipientEmail: to.join(', '),
       recipientWorkerNum: workerNum,
       recipientPayslipFile: filename,
       batchId: batchId,
@@ -81,7 +91,8 @@ router.post('/email/send-payslip', requireAuth, upload.single('file'), async (re
       date: date,
       timeSent: timeSent,
       subject: subject,
-      successful: success
+      successful: success,
+      ...(TEST_MODE && { test: true }),
     }
 
     try {

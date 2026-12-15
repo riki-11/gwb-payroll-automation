@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import { getSessionId, isAuthenticated } from '../services/authService';
+import { TEST_MODE } from '../testMode';
 
 // Helper function to clear cookies similar to the one in auth.ts
 const clearCookie = (res: Response, name: string) => {
@@ -19,6 +20,7 @@ const clearCookie = (res: Response, name: string) => {
  * No longer stores user data in req.user - uses AuthService for just-in-time lookups
  */
 export const requireAuth = async (req: Request, res: Response, next: NextFunction) => {
+  if (TEST_MODE) return next();
   try {
     // Get session ID from cookie
     const sessionId = getSessionId(req);

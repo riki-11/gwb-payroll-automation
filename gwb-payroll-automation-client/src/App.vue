@@ -11,12 +11,13 @@ const logoutUrl = `${import.meta.env.VITE_API_BASE_URL}/auth/logout`;
 
 <template>
   <v-app>
+    <div v-if="user.testMode" class="test" role="status">Test mode — no login, emails are not sent, the log shows test sends only</div>
     <header class="band">
       <span class="wordmark">GRIFFIN WILLIAMS</span>
       <span class="wordmark-sub">ENTERTAINMENT</span>
       <span class="sp"></span>
       <span class="who" v-if="user.getUserName">{{ user.getUserName }}</span>
-      <a class="lnk" :href="logoutUrl">Log out</a>
+      <a v-if="!user.testMode" class="lnk" :href="logoutUrl">Log out</a>
     </header>
     <main class="page">
       <div class="top">
@@ -30,12 +31,16 @@ const logoutUrl = `${import.meta.env.VITE_API_BASE_URL}/auth/logout`;
           <option v-for="p in PRODUCTIONS" :key="p.id" :value="p.id">{{ p.name }}</option>
         </select>
       </div>
-      <RouterView />
+      <!-- Kept alive so a trip to Logs does not lose generated payslips or their sent status. -->
+      <RouterView v-slot="{ Component }">
+        <KeepAlive include="SendPage"><component :is="Component" /></KeepAlive>
+      </RouterView>
     </main>
   </v-app>
 </template>
 
 <style scoped>
+.test { background: var(--status-attention-bg); color: var(--status-attention-fg); border-bottom: 1px solid var(--status-attention-border); padding: 6px 40px; font-size: 13px; font-weight: 500; }
 .band { background: var(--bg-header); border-bottom: 1px solid var(--border-default); padding: 12px 40px; display: flex; align-items: baseline; gap: 10px; }
 .wordmark { font-weight: 700; font-size: 15px; letter-spacing: 0.04em; color: var(--brand-logo); }
 .wordmark-sub { font-size: 11px; font-weight: 500; letter-spacing: 0.14em; color: var(--brand-logo); }

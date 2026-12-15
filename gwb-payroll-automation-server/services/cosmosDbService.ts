@@ -215,12 +215,13 @@ class CosmosDbService {
     }
   }
 
-  async getAllEmailLogs(limit: number = 500): Promise<EmailLog[]> {
+  // Test rows (TEST_MODE) and real rows never appear together.
+  async getAllEmailLogs(limit: number = 500, test = false): Promise<EmailLog[]> {
     try {
       await this.ensureInitialized();
 
       const querySpec = {
-        query: 'SELECT * FROM c ORDER BY c._ts DESC OFFSET 0 LIMIT @limit',
+        query: `SELECT * FROM c WHERE ${test ? 'c.test = true' : 'NOT IS_DEFINED(c.test)'} ORDER BY c._ts DESC OFFSET 0 LIMIT @limit`,
         parameters: [{ name: '@limit', value: limit }],
       };
   

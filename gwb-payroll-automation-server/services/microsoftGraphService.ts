@@ -32,7 +32,7 @@ function bufferToBase64(buffer: Buffer | ArrayBuffer | Uint8Array): string {
  * Sends an email with attachment using Microsoft Graph API
  * @param accessToken The Microsoft Graph API access token
  * @param from The sender's email address (not used directly as Graph API uses the authenticated user)
- * @param to The recipient's email address
+ * @param to The recipients' email addresses
  * @param subject The email subject
  * @param html The HTML content of the email
  * @param attachment The file attachment (as a Buffer, ArrayBuffer, or Uint8Array)
@@ -40,7 +40,7 @@ function bufferToBase64(buffer: Buffer | ArrayBuffer | Uint8Array): string {
  */
 export const sendEmailWithAttachment = async (
   accessToken: string,
-  to: string,
+  to: string[],
   subject: string,
   html: string,
   attachment: Buffer | ArrayBuffer | Uint8Array,
@@ -60,13 +60,7 @@ export const sendEmailWithAttachment = async (
           contentType: 'HTML',
           content: html
         },
-        toRecipients: [
-          {
-            emailAddress: {
-              address: to
-            }
-          }
-        ],
+        toRecipients: to.map((address) => ({ emailAddress: { address } })),
         attachments: [
           {
             '@odata.type': '#microsoft.graph.fileAttachment',
