@@ -12,19 +12,33 @@ dotenv.config();
 
 const router = express.Router();
 
+// Determine environment
+const isProduction = process.env.NODE_ENV === 'production';
+
+// Personal-account mode, for local testing without a GWB account.
+// PERSONAL_LOGIN=true signs in with a personal Microsoft (Outlook.com) account through
+// your own app registration (PERSONAL_CLIENT_ID / PERSONAL_CLIENT_SECRET). Only the
+// addresses in PERSONAL_LOGIN_EMAILS get a session. Ignored when NODE_ENV=production.
+const personal = process.env.PERSONAL_LOGIN === 'true' && !isProduction;
+if (process.env.PERSONAL_LOGIN === 'true') {
+  console.warn(personal
+    ? 'PERSONAL_LOGIN is on: personal Microsoft accounts in PERSONAL_LOGIN_EMAILS can sign in (local testing only).'
+    : 'PERSONAL_LOGIN ignored in production.');
+}
+const personalEmails = (process.env.PERSONAL_LOGIN_EMAILS ?? '').toLowerCase().split(/[\s,;]+/).filter(Boolean);
+const tenant = personal ? 'consumers' : process.env.MICROSOFT_TENANT_ID;
+const scopes = (personal ? 'User.Read Mail.Send openid profile offline_access' : process.env.OAUTH_SCOPES!).split(' ');
+
 // MSAL configuration
 const msalConfig = {
   auth: {
-    clientId: process.env.MICROSOFT_CLIENT_ID!,
-    authority: `https://login.microsoftonline.com/${process.env.MICROSOFT_TENANT_ID}`,
-    clientSecret: process.env.MICROSOFT_CLIENT_SECRET!,
+    clientId: (personal ? process.env.PERSONAL_CLIENT_ID : process.env.MICROSOFT_CLIENT_ID)!,
+    authority: `https://login.microsoftonline.com/${tenant}`,
+    clientSecret: (personal ? process.env.PERSONAL_CLIENT_SECRET : process.env.MICROSOFT_CLIENT_SECRET)!,
   },
 };
 
 const msalClient = new ConfidentialClientApplication(msalConfig);
-
-// Determine environment
-const isProduction = process.env.NODE_ENV === 'production';
 
 const redirectUri = isProduction
   ? process.env.OAUTH_REDIRECT_URI_PROD!
@@ -69,7 +83,7 @@ const clearCookie = (res: Response, name: string) => {
 // Microsoft login
 router.get('/auth/login', async (req: Request, res: Response) => {
   const authUrl = await msalClient.getAuthCodeUrl({
-    scopes: process.env.OAUTH_SCOPES!.split(' '),
+    scopes,
     redirectUri,
   });
 
@@ -87,7 +101,7 @@ router.get('/auth/callback', async (req: Request, res: Response) => {
   try {
     const tokenResponse = await msalClient.acquireTokenByCode({
       code: authCode,
-      scopes: process.env.OAUTH_SCOPES!.split(' '),
+      scopes,
       redirectUri,
     });
 
@@ -108,6 +122,11 @@ router.get('/auth/callback', async (req: Request, res: Response) => {
     }
 
     const userData = await userResponse.json();
+    const email: string = userData.mail || userData.userPrincipalName;
+
+    if (personal && !personalEmails.includes(String(email).toLowerCase())) {
+      return res.status(403).send('This account is not in PERSONAL_LOGIN_EMAILS.');
+    }
 
     // Create a unique session ID
     const sessionId = uuidv4();
@@ -115,7 +134,7 @@ router.get('/auth/callback', async (req: Request, res: Response) => {
     // Store session in Cosmos DB
     const userSession: UserSession = {
       id: sessionId,
-      email: userData.mail || userData.userPrincipalName,
+      email,
       name: userData.displayName,
       accessToken,
       refreshToken,
@@ -153,7 +172,7 @@ router.get('/auth/logout', async (req: Request, res: Response) => {
     clearCookie(res, 'sessionId');
     
     // Redirect to Microsoft logout endpoint, then back to homepage
-    const logoutUrl = `https://login.microsoftonline.com/${process.env.MICROSOFT_TENANT_ID}/oauth2/v2.0/logout`;
+    const logoutUrl = `https://login.microsoftonline.com/${tenant}/oauth2/v2.0/logout`;
     res.redirect(`${logoutUrl}?post_logout_redirect_uri=${frontendOrigin}`);
   } catch (error) {
     console.error('Error during logout:', error);
@@ -226,7 +245,7 @@ router.post('/auth/refresh-token', requireAuth, async (req: Request, res: Respon
     // Use MSAL to get a new access token using the refresh token
     const tokenResponse = await msalClient.acquireTokenByRefreshToken({
       refreshToken: userSession.refreshToken,
-      scopes: process.env.OAUTH_SCOPES!.split(' '),
+      scopes,
     });
     
     if (!tokenResponse || !tokenResponse.accessToken) {
