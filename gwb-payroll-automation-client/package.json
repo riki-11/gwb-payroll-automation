@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@cantoo/pdf-lib": "^2.11.1",
     "@mdi/font": "^7.4.47",
     "@tiptap/core": "^2.27.3",
     "@tiptap/extension-color": "^2.27.3",

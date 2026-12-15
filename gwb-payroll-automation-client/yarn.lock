@@ -40,6 +40,20 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@cantoo/pdf-lib@npm:^2.11.1":
+  version: 2.11.1
+  resolution: "@cantoo/pdf-lib@npm:2.11.1"
+  dependencies:
+    culori: "npm:>=4"
+    fflate: "npm:^0.8.2"
+    node-html-better-parser: "npm:>=1.5.9"
+    tslib: "npm:>=2"
+  peerDependencies:
+    html-entities: ">=2.3.2"
+  checksum: f4e44fc1b8e4586fe87444e5af408dd7f655b9e8d2f1b37bdff2bbea590aa8551707f28b45f7e2ce2cad1f6cf1dedb3763ae66525d509054b68f631eb56c933c
+  languageName: node
+  linkType: hard
+
 "@esbuild/aix-ppc64@npm:0.25.12":
   version: 0.25.12
   resolution: "@esbuild/aix-ppc64@npm:0.25.12"
@@ -1176,6 +1190,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"culori@npm:>=4":
+  version: 4.0.2
+  resolution: "culori@npm:4.0.2"
+  checksum: 5d3c952b947ac5915409bab513e1d2e8bd813caa491af8ded0c769fdc1186a5ff61fb3c59fc8edf5393237d92074dbc54a492e6e99cb039dd6535d5d96106bfe
+  languageName: node
+  linkType: hard
+
 "de-indent@npm:^1.0.2":
   version: 1.0.2
   resolution: "de-indent@npm:1.0.2"
@@ -1391,6 +1412,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"fflate@npm:^0.8.2":
+  version: 0.8.4
+  resolution: "fflate@npm:0.8.4"
+  checksum: 3153e13bf21afc3456eead0e895d12d964bfd89e36e67e2be1fb4197835b0618ef4f606049b4b712cc88aaada1175806d9821d7853adfc9cc8e7bc5e6a24e815
+  languageName: node
+  linkType: hard
+
 "follow-redirects@npm:^1.16.2":
   version: 1.16.3
   resolution: "follow-redirects@npm:1.16.3"
@@ -1486,6 +1514,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "gwb-payroll-automation-client@workspace:."
   dependencies:
+    "@cantoo/pdf-lib": "npm:^2.11.1"
     "@mdi/font": "npm:^7.4.47"
     "@tiptap/core": "npm:^2.27.3"
     "@tiptap/extension-color": "npm:^2.27.3"
@@ -1563,6 +1592,13 @@ __metadata:
   version: 5.5.3
   resolution: "hookable@npm:5.5.3"
   checksum: 275f4cc84d27f8d48c5a5cd5685b6c0fea9291be9deea5bff0cfa72856ed566abde1dcd8cb1da0f9a70b4da3d7ec0d60dc3554c4edbba647058cc38816eced3d
+  languageName: node
+  linkType: hard
+
+"html-entities@npm:^2.3.2":
+  version: 2.6.0
+  resolution: "html-entities@npm:2.6.0"
+  checksum: 7c8b15d9ea0cd00dc9279f61bab002ba6ca8a7a0f3c36ed2db3530a67a9621c017830d1d2c1c65beb9b8e3436ea663e9cf8b230472e0e413359399413b27c8b7
   languageName: node
   linkType: hard
 
@@ -1760,6 +1796,15 @@ __metadata:
   bin:
     node-gyp: bin/node-gyp.js
   checksum: 9acb7c798e124275a6f9c1f7eb64b5abd6196bb885a3945fb44ee0dccf435514e88cdfb0f228ee7ff76ef25107c1f39ff37a067bf92fd00b9aff9234db29ff9e
+  languageName: node
+  linkType: hard
+
+"node-html-better-parser@npm:>=1.5.9":
+  version: 1.5.9
+  resolution: "node-html-better-parser@npm:1.5.9"
+  dependencies:
+    html-entities: "npm:^2.3.2"
+  checksum: e3847e9a66847983b405d4573e9a2be45aef94bdf603f49d26a6905cae589d43d2e7e549232f08dcf39c0e9855c4584c934a953df170de4f4cac0a285a3b5223
   languageName: node
   linkType: hard
 
@@ -2296,6 +2341,13 @@ __metadata:
   dependencies:
     "@popperjs/core": "npm:^2.9.0"
   checksum: ec3677beb8caec791ee1f715663f28f42d60e0f7250074a047d13d5e6db95fdb6d26d8a3ac16cecb4ebcaf33ae919dbc889cf97948d115e8d3c81518c911b379
+  languageName: node
+  linkType: hard
+
+"tslib@npm:>=2":
+  version: 2.9.1
+  resolution: "tslib@npm:2.9.1"
+  checksum: 8ff46e7a4d19fa62c23483c89cf5ccc3906e742ef6e6d60bd3826b686143b300b4f6f04161cc1cf31a6b11fe70e1058ae4d4e4a108b5c68326d469684736a83c
   languageName: node
   linkType: hard
 
