@@ -7,7 +7,6 @@ import JSZip from 'jszip';
 import EmployeeDataTable from './EmployeeDataTable.vue';
 import EmailBodyEditor from './EmailBodyEditor.vue';
 import EmailSubjectEditor from './EmailSubjectEditor.vue';
-import EmailPayslipsInstructions from './EmailPayslipsInstructions.vue';
 import SendPayslipModal from './SendPayslipModal.vue';
 import SendAllPayslipsModal from './SendAllPayslipsModal.vue';
 import EmailSignatureEditor from './EmailSignatureEditor.vue';
@@ -286,7 +285,6 @@ const openSendAllPayslipsDialog = () => {
 <template>
   <h1 class="py-10">Upload Employee Data and Send Payslips</h1>
   <v-container class="d-flex flex-column align-start">
-    <EmailPayslipsInstructions/>
     <v-container class="d-flex flex-column w-100 text-left py-4 ga-4">
     <h2>Upload Employee Data</h2>
       <p>Ensure that spreadsheet has, at the very least, columns entitled "Worker No." and "Email" (strict capitalization and spelling).</p>

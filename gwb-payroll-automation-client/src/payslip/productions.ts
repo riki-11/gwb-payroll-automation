@@ -44,7 +44,7 @@ const LABELS: Record<string, string> = {
 export const PRODUCTIONS: Production[] = [
   {
     id: 'MTM',
-    name: 'Matilda',
+    name: 'Matilda the Musical',
     prefix: 'MTM',
     company: 'Matilda International Touring Limited',
     companyAddress: ['11 Russell Gardens Mews', 'London W14 8EU'],
@@ -55,7 +55,7 @@ export const PRODUCTIONS: Production[] = [
   },
   {
     id: 'POTO',
-    name: 'Phantom',
+    name: 'The Phantom of the Opera',
     prefix: 'POTO',
     company: 'Angel of Music Limited',
     companyAddress: ['6 Catherine Street', 'London WC2B 5JY', 'United Kingdom'],
