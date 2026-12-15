@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc -b && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node --experimental-strip-types --no-warnings --test src/payslip/payroll.test.ts"
   },
   "dependencies": {
     "@cantoo/pdf-lib": "^2.11.1",
