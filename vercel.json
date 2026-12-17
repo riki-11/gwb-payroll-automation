@@ -27,6 +27,10 @@
         "dest": "routes/email.ts"
       },
       {
+        "src": "/templates(.*)",
+        "dest": "routes/templates.ts"
+      },
+      {
         "src": "/(.*)",
         "dest": "gwb-payroll-automation-client/dist/$1"
       }

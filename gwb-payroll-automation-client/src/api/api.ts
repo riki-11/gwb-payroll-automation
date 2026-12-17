@@ -1,4 +1,5 @@
 import axios from 'axios';
+import type { Template } from '../payslip/productions';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
@@ -60,6 +61,12 @@ export const sendPayslipEmail = async (formData: FormData) => {
     withCredentials: true
   });
 };
+
+// Payslip templates: newest version of each production, one production's versions, save a version.
+export const getTemplates = () => api.get<Template[]>('/templates');
+export const getTemplateHistory = (productionId: string) => api.get<Template[]>(`/templates/${productionId}/history`);
+export const saveTemplate = (t: Template, baseVersion: number) =>
+  api.post<Template>(`/templates/${t.productionId}`, { baseVersion, template: t });
 
 export const fetchAllPayslipLogs = async () => {
   return api.get('/logs/get-payslip-logs');

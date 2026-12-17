@@ -3,6 +3,7 @@ import { CosmosClient, Container, Database } from '@azure/cosmos';
 import dotenv from 'dotenv';
 import { UserSession } from '../models/UserSession';
 import { EmailLog } from '../models/EmailLog';
+import { Template } from '../models/Template';
 
 dotenv.config();
 
@@ -11,6 +12,7 @@ class CosmosDbService {
   private database: Database | undefined;
   private usersContainer: Container | undefined;
   private emailLogsContainer: Container | undefined;
+  private productionsContainer: Container | undefined;
   private initialized: boolean = false;
   private initPromise: Promise<void> | null = null;
 
@@ -47,6 +49,7 @@ class CosmosDbService {
       // Get a reference to the containers
       this.usersContainer = this.database.container('users');
       this.emailLogsContainer = this.database.container('emailsSent');
+      this.productionsContainer = this.database.container('productions');
       
       this.initialized = true;
       console.log('Connected to Cosmos DB successfully');
@@ -76,8 +79,8 @@ class CosmosDbService {
       await this.init();
     }
     
-    if (!this.usersContainer || !this.emailLogsContainer) {
-      throw new Error('Users or Email Log container is not initialized');
+    if (!this.usersContainer || !this.emailLogsContainer || !this.productionsContainer) {
+      throw new Error('Users, Email Log or Productions container is not initialized');
     }
   }
 
@@ -315,6 +318,34 @@ class CosmosDbService {
       console.error(`Error retrieving email logs for date range ${startDate} to ${endDate}:`, error);
       throw error;
     }
+  }
+
+  // Templates: one document per saved version, in the `productions` container.
+  // ponytail: reads every version of every production; fine for years at a few saves a
+  // week. Keep a "latest" document per production if this ever gets slow.
+  async getTemplateVersions(productionId?: string): Promise<Template[]> {
+    await this.ensureInitialized();
+    const { resources } = await this.productionsContainer!.items
+      .query<Template>(
+        // Newest first within one production; across all of them order does not matter.
+        { query: `SELECT * FROM c WHERE c.type = 'template'${productionId ? ' ORDER BY c.version DESC' : ''}` },
+        productionId ? { partitionKey: productionId } : {},
+      )
+      .fetchAll();
+    return resources;
+  }
+
+  async readTemplate(productionId: string, version: number): Promise<Template | undefined> {
+    await this.ensureInitialized();
+    const { resource } = await this.productionsContainer!.item(`${productionId}:${version}`, productionId).read<Template>();
+    return resource;
+  }
+
+  /** Throws with code 409 when this version of the production already exists. */
+  async createTemplate(t: Template): Promise<Template> {
+    await this.ensureInitialized();
+    const { resource } = await this.productionsContainer!.items.create(t);
+    return resource as Template;
   }
 }
 // Create and export a singleton instance

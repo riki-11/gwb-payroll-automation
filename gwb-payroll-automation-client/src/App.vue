@@ -1,18 +1,19 @@
 <script setup lang="ts">
+import { watch } from 'vue';
 import { RouterLink, RouterView } from 'vue-router';
 import { useUserStore } from './stores/userStore';
 import { useProductionStore } from './stores/production';
-import { PRODUCTIONS } from './payslip/productions';
 
 const user = useUserStore();
 const production = useProductionStore();
+watch(() => user.getUserEmail, (signedIn) => signedIn && production.load(), { immediate: true });
 const logoutUrl = `${import.meta.env.VITE_API_BASE_URL}/auth/logout`;
 </script>
 
 <template>
   <v-app>
     <div v-if="user.testMode" class="test" role="status">
-      Test mode — {{ user.fakeSend ? 'no login, emails are not sent' : 'emails go only to the test recipient list' }}; the log shows test sends only
+      Test mode — {{ user.fakeSend ? 'no login, emails are not sent' : 'emails go only to the test recipient list' }}; the log shows test sends only; template edits here change the real templates
     </div>
     <header class="band">
       <span class="wordmark">GRIFFIN WILLIAMS</span>
@@ -27,10 +28,11 @@ const logoutUrl = `${import.meta.env.VITE_API_BASE_URL}/auth/logout`;
         <nav class="seg" aria-label="Pages">
           <RouterLink to="/" active-class="" exact-active-class="on">Send</RouterLink>
           <RouterLink to="/logs" active-class="" exact-active-class="on">Logs</RouterLink>
+          <RouterLink to="/templates" active-class="" exact-active-class="on">Templates</RouterLink>
         </nav>
         <span class="sp"></span>
-        <select v-if="$route.path === '/'" class="inp picker" aria-label="Production" v-model="production.id">
-          <option v-for="p in PRODUCTIONS" :key="p.id" :value="p.id">{{ p.name }}</option>
+        <select v-if="$route.path === '/' || $route.path === '/templates'" class="inp picker" aria-label="Production" v-model="production.id">
+          <option v-for="p in production.active" :key="p.productionId" :value="p.productionId">{{ p.name }}</option>
         </select>
       </div>
       <!-- Kept alive so a trip to Logs does not lose generated payslips or their sent status. -->

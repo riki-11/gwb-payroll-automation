@@ -4,9 +4,12 @@ import assert from 'node:assert/strict';
 import * as XLSX from 'xlsx';
 import { PDFDocument } from '@cantoo/pdf-lib';
 import { amount, birthday, buildPayslips, readWorkbook } from './payroll.ts';
-import { money, payslipPdf } from './pdf.ts';
+import { money, payslipPdf, textOn } from './pdf.ts';
+import { PRODUCTIONS, samplePdfData } from './productions.ts';
 
-const prod = { prefix: 'TST', currency: '£', labels: { BASIC: 'Basic Pay', ALLOW: 'Touring Allowance', WPEN: 'Worker Pension Payment' } };
+const prod = { prefix: 'TST', currency: '£', items: [
+  { code: 'BASIC', label: 'Basic Pay' }, { code: 'ALLOW', label: 'Touring Allowance' }, { code: 'WPEN', label: 'Worker Pension Payment' },
+] };
 
 function fixture(): ArrayBuffer {
   const wb = XLSX.utils.book_new();
@@ -98,9 +101,15 @@ test('missing tab is a readable error', () => {
 });
 
 test('locked PDF opens only with the birthday', async () => {
-  const d = { company: 'Co', companyAddress: ['1 St'], productionTitle: 'T', dateLabel: 'Date', workerNo: 'TST001', fullName: 'Mr. A',
-    address: 'x', date: '01-01-2026', paymentPeriod: 'P', items: [{ label: 'Basic Pay', amount: 1 }], message: '', net: 1, currencySymbol: '£' };
+  const d = samplePdfData(PRODUCTIONS[1]);
   const locked = await payslipPdf(d, '04-02-1990');
   await assert.rejects(PDFDocument.load(locked, { password: '01-01-2000' }));
   assert.equal((await PDFDocument.load(locked, { password: '04-02-1990' })).getPageCount(), 1);
+});
+
+test('header text turns black on a light colour, stays white on the default grey', () => {
+  const white = textOn('#999999'), black = textOn('#FFF2CC');
+  assert.deepEqual([white.red, white.green, white.blue], [1, 1, 1]);
+  assert.deepEqual([black.red, black.green, black.blue], [0, 0, 0]);
+  assert.deepEqual(textOn('#2F5233'), white);
 });

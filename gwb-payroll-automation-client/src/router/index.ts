@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import SendPage from '../components/send/SendPage.vue';
 import PayslipLogsPage from '../components/PayslipLogsPage.vue';
+import TemplatesPage from '../components/templates/TemplatesPage.vue';
 import { useUserStore } from '../stores/userStore';
 import { checkAuthStatus } from '../api/api';
 
@@ -11,6 +12,7 @@ const router = createRouter({
   routes: [
     { path: '/', component: SendPage },
     { path: '/logs', component: PayslipLogsPage, alias: '/payslip-logs' },
+    { path: '/templates', component: TemplatesPage },
     { path: '/:rest(.*)*', redirect: '/' },
   ],
 });
