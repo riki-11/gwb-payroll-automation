@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { onBeforeRouteLeave } from 'vue-router';
 import { useProductionStore } from '../../stores/production';
 import { saveTemplate } from '../../api/api';
 import type { Template } from '../../payslip/productions';
 import TemplateForm from './TemplateForm.vue';
 import TemplatePreview from './TemplatePreview.vue';
+import HistoryDialog from './HistoryDialog.vue';
 
 defineOptions({ name: 'TemplatesPage' });
 const production = useProductionStore();
@@ -18,7 +19,9 @@ const dirty = computed(() => JSON.stringify(draft.value) !== JSON.stringify(base
 function reset(t: Template) {
   base.value = t;
   draft.value = clone(t);
+  viewing.value = null;
 }
+const viewing = ref<Template | null>(null); // a past version shown in the preview instead of the draft
 
 // A newer saved version (load, save) replaces the form unless it has edits. Picking another
 // production with unsaved edits asks first, and puts the picker back if the answer is no.
@@ -88,6 +91,80 @@ async function save() {
   }
 }
 
+// Productions and history. Each action saves a version; unsaved edits are dropped first, after asking.
+const dialog = ref<'new' | 'delete' | 'history' | null>(null);
+const discardOk = () => {
+  if (dirty.value && !confirm(`Discard unsaved changes to ${base.value.name}?`)) return false;
+  reset(base.value);
+  return true;
+};
+/** Saves one version and says `done`; a failure shows above the form. */
+async function act(t: Template, baseVersion: number, done: (r: Template) => string) {
+  busy.value = true;
+  error.value = null;
+  const r = await write(t, baseVersion);
+  busy.value = false;
+  if ('error' in r) {
+    error.value = r;
+    return null;
+  }
+  say(done(r));
+  return r;
+}
+
+const newName = ref('');
+const newPrefix = ref('');
+const newProblem = computed(() => {
+  const prefix = newPrefix.value.trim();
+  if (!newName.value.trim()) return 'Name is required.';
+  if (!/^[A-Za-z0-9]+$/.test(prefix)) return 'Prefix must be letters and digits.';
+  const other = production.active.find((o) => o.prefix.toLowerCase() === prefix.toLowerCase());
+  return other ? `Prefix ${prefix} is already used by ${other.name}.` : '';
+});
+function openNew() {
+  if (!discardOk()) return;
+  newName.value = '';
+  newPrefix.value = '';
+  dialog.value = 'new';
+  nextTick(() => document.getElementById('n-name')?.focus());
+}
+async function createProduction() {
+  const prefix = newPrefix.value.trim();
+  dialog.value = null;
+  // A copy of the picked production, saved as version 1 of a new id.
+  const t: Template = { ...clone(base.value), productionId: `${prefix.toUpperCase()}-${crypto.randomUUID().slice(0, 6)}`,
+    version: 0, deleted: false, name: newName.value.trim(), prefix };
+  const r = await act(t, 0, (r) => `Created ${r.name}`);
+  if (r) production.id = r.productionId;
+}
+
+function openDelete() {
+  if (discardOk()) dialog.value = 'delete';
+}
+async function deleteProduction() {
+  dialog.value = null;
+  // The store then moves the picker to another production.
+  await act({ ...base.value, deleted: true }, base.value.version, (r) => `Deleted ${r.name}`);
+}
+
+const deleted = computed(() => production.list.filter((t) => t.deleted));
+async function undelete(t: Template) {
+  if (!discardOk()) return;
+  const r = await act({ ...t, deleted: false }, t.version, (r) => `Restored ${r.name}`);
+  if (r) production.id = r.productionId;
+}
+
+function previewVersion(t: Template) {
+  viewing.value = t;
+  dialog.value = null;
+}
+async function restoreVersion(t: Template) {
+  if (!discardOk()) return;
+  dialog.value = null;
+  const r = await act({ ...t, deleted: false }, base.value.version, (r) => `Restored version ${t.version} as version ${r.version}`);
+  if (r) reset(r);
+}
+
 async function reload() {
   await production.load();
   error.value = null;
@@ -110,8 +187,16 @@ async function reload() {
           </p>
         </div>
         <span class="sp"></span>
+        <button class="btn o" :disabled="busy" @click="openNew">New production</button>
+        <button class="btn o" :disabled="busy" @click="dialog = 'history'">History</button>
+        <button class="lnk" :disabled="busy || production.active.length < 2" @click="openDelete">Delete</button>
+        <span class="gap"></span>
         <button class="btn o" :disabled="!dirty || busy" @click="reset(base)">Undo changes</button>
         <button class="btn p" :disabled="!dirty || busy || problems.length > 0" @click="save">{{ busy ? 'Saving…' : 'Save' }}</button>
+      </div>
+      <div v-if="deleted.length" class="blk del">
+        <span class="muted">Deleted productions:</span>
+        <span v-for="t in deleted" :key="t.productionId">{{ t.name }} <button class="lnk" :disabled="busy" @click="undelete(t)">Restore</button></span>
       </div>
       <div v-if="problems.length || error" class="blk">
         <ul v-if="problems.length" class="probs"><li v-for="p in problems" :key="p">{{ p }}</li></ul>
@@ -123,8 +208,45 @@ async function reload() {
 
     <div class="cols">
       <TemplateForm v-model="draft" />
-      <div class="right"><TemplatePreview :template="draft" /></div>
+      <div class="right">
+        <p v-if="viewing" class="view">
+          Showing version {{ viewing.version }} from {{ when(viewing.savedAt) }}.
+          <button class="lnk" @click="restoreVersion(viewing)">Restore it</button> ·
+          <button class="lnk" @click="viewing = null">Back to editing</button>
+        </p>
+        <TemplatePreview :template="viewing ?? draft" />
+      </div>
     </div>
+
+    <div v-if="dialog === 'new'" class="scrim" @click.self="dialog = null" @keydown.esc="dialog = null">
+      <form class="dlg" role="dialog" aria-label="New production" style="max-width: 440px" @submit.prevent="!newProblem && createProduction()">
+        <div class="dh"><h2>New production</h2></div>
+        <div class="db">
+          <p class="muted">Starts as a copy of {{ base.name }}.</p>
+          <div><label class="lbl" for="n-name">Name</label><input id="n-name" v-model="newName" class="inp" /></div>
+          <div><label class="lbl" for="n-prefix">Worker number prefix</label><input id="n-prefix" v-model="newPrefix" class="inp" /></div>
+          <p v-if="newProblem && (newName || newPrefix)" class="probs">{{ newProblem }}</p>
+        </div>
+        <div class="df"><span class="sp"></span>
+          <button type="button" class="btn o" @click="dialog = null">Cancel</button>
+          <button type="submit" class="btn p" :disabled="!!newProblem">Create</button>
+        </div>
+      </form>
+    </div>
+
+    <div v-if="dialog === 'delete'" class="scrim" @click.self="dialog = null" @keydown.esc="dialog = null">
+      <div class="dlg" role="dialog" aria-label="Delete production" style="max-width: 440px">
+        <div class="dh"><h2>Delete {{ base.name }}?</h2></div>
+        <div class="db"><p>It leaves the production picker. Its versions and logs are kept, and it can be restored from Deleted productions.</p></div>
+        <div class="df"><span class="sp"></span>
+          <button class="btn o" @click="dialog = null">Cancel</button>
+          <button class="btn p" @click="deleteProduction">Delete</button>
+        </div>
+      </div>
+    </div>
+
+    <HistoryDialog v-if="dialog === 'history'" :production-id="base.productionId" :name="base.name" :current="base.version"
+      @close="dialog = null" @preview="previewVersion" @restore="restoreVersion" />
 
     <div v-if="toast" class="toast" role="status">{{ toast }}</div>
   </div>
@@ -136,6 +258,10 @@ async function reload() {
 .meta { font-size: 13px; }
 .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
 .right { position: sticky; top: 16px; }
+.gap { width: 8px; }
+.lnk:disabled { color: var(--text-secondary); cursor: default; text-decoration: none; }
+.del { flex-direction: row; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; padding-top: 12px; padding-bottom: 12px; }
+.view { font-size: 13px; margin-bottom: 8px; color: var(--text-muted); }
 .probs { margin: 0; padding-left: 18px; font-size: 13px; color: var(--status-attention-fg); }
 .err, .note { font-size: 13px; color: var(--status-attention-fg); background: var(--status-attention-bg); border: 1px solid var(--status-attention-border); padding: 10px 14px; border-radius: 12px; }
 @media (max-width: 900px) { .cols { grid-template-columns: 1fr; } .right { position: static; } }
