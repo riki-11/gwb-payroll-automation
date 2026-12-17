@@ -6,6 +6,7 @@ import cosmosDbService from './services/cosmosDbService';
 import authRouter from './routes/auth';
 import emailRouter from './routes/email';
 import logRouter from './routes/logs';
+import templateRouter from './routes/templates';
 
 dotenv.config();
 
@@ -49,6 +50,7 @@ app.use(express.json());
 app.use(authRouter);
 app.use(emailRouter);
 app.use(logRouter);
+app.use(templateRouter);
 
 // Error handling middleware
 app.use((err: any, req: Request, res: Response, next: express.NextFunction) => {

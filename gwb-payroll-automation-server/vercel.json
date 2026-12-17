@@ -54,6 +54,17 @@
           "Access-Control-Allow-Headers": "Content-Type,Authorization,multipart/form-data,Cookie",
           "Access-Control-Allow-Credentials": "true"
         }
+      },
+      {
+        "src": "/templates(.*)",
+        "dest": "routes/templates.ts",
+        "methods": ["GET", "POST", "OPTIONS"],
+        "headers": {
+          "Access-Control-Allow-Origin": "https://gwb-payroll-automation-client.vercel.app",
+          "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
+          "Access-Control-Allow-Headers": "Content-Type,Authorization,multipart/form-data,Cookie",
+          "Access-Control-Allow-Credentials": "true"
+        }
       }
     ]
 }
