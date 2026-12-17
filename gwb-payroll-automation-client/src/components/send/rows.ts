@@ -1,6 +1,6 @@
 import JSZip from 'jszip';
 import type { Payslip, Problem } from '../../payslip/payroll';
-import type { Production } from '../../payslip/productions';
+import { templatePdfFields, type Template } from '../../payslip/productions';
 import { payslipPdf } from '../../payslip/pdf';
 
 export type Status = 'ready' | 'sending' | 'sent' | 'failed';
@@ -24,14 +24,11 @@ export const fileName = (p: Payslip) =>
   `${p.no} - ${[p.worker?.title, p.worker?.name].filter(Boolean).join(' ')} Payslip.pdf`.replace(/[/\\:*?"<>|]/g, '_');
 
 /** Draws the open and locked copies for one sendable payslip. A drawing error becomes a blocking problem. */
-export async function generate(row: Row, prod: Production, period: string, date: string) {
+export async function generate(row: Row, prod: Template, period: string, date: string) {
   const w = row.worker!;
   try {
     const data = {
-      company: prod.company,
-      companyAddress: prod.companyAddress,
-      productionTitle: prod.productionTitle,
-      dateLabel: prod.dateLabel,
+      ...templatePdfFields(prod),
       workerNo: row.no,
       fullName: [w.title, w.name].filter(Boolean).join(' '),
       address: w.address,

@@ -40,7 +40,7 @@ export type Payslip = {
 export type ProductionRules = {
   prefix: string;
   currency: string;
-  labels: Record<string, string>; // item code -> label, in payslip order
+  items: { code: string; label: string }[]; // payslip order
 };
 
 const CURRENCY: Record<string, string> = { GBP: '£', USD: '$', EUR: '€' };
@@ -168,7 +168,8 @@ export function buildPayslips(workers: Worker[], payroll: PayrollRow[], prod: Pr
     groups.set(r.num, [...(groups.get(r.num) ?? []), r]);
   }
 
-  const order = Object.keys(prod.labels);
+  const order = prod.items.map((i) => i.code);
+  const labels = new Map(prod.items.map((i) => [i.code, i.label]));
   const payslips = [...groups].map(([num, rs]): Payslip => {
     const problems: Problem[] = [];
     const found = byNum.get(num) ?? [];
@@ -186,14 +187,14 @@ export function buildPayslips(workers: Worker[], payroll: PayrollRow[], prod: Pr
       if (!r.code) {
         if (q * a !== 0) problems.push({ text: `Row ${r.row}: amount with no item code`, blocking: true });
       } else {
-        if (!(r.code in prod.labels) && q * a !== 0) problems.push({ text: `Unknown item code ${r.code}`, blocking: false });
+        if (!labels.has(r.code) && q * a !== 0) problems.push({ text: `Unknown item code ${r.code}`, blocking: false });
         sums.set(r.code, (sums.get(r.code) ?? 0) + q * a);
       }
       if (r.message) message = r.message;
     }
     // Round per item so pennies on the payslip add up to the net shown.
     const items = [...sums]
-      .map(([code, v]) => ({ code, label: prod.labels[code] ?? code, amount: Math.round(v * 100) / 100 }))
+      .map(([code, v]) => ({ code, label: labels.get(code) ?? code, amount: Math.round(v * 100) / 100 }))
       .filter((i) => i.amount !== 0)
       .sort((x, y) => (order.indexOf(x.code) + 1 || 1e9) - (order.indexOf(y.code) + 1 || 1e9));
     const net = Math.round(items.reduce((t, i) => t + i.amount * 100, 0)) / 100;

@@ -30,7 +30,7 @@ const logoutUrl = `${import.meta.env.VITE_API_BASE_URL}/auth/logout`;
         </nav>
         <span class="sp"></span>
         <select v-if="$route.path === '/'" class="inp picker" aria-label="Production" v-model="production.id">
-          <option v-for="p in PRODUCTIONS" :key="p.id" :value="p.id">{{ p.name }}</option>
+          <option v-for="p in PRODUCTIONS" :key="p.productionId" :value="p.productionId">{{ p.name }}</option>
         </select>
       </div>
       <!-- Kept alive so a trip to Logs does not lose generated payslips or their sent status. -->
