@@ -10,7 +10,7 @@ export interface EmailLog {
     batchItemNum: string; // Batch item number of payslip
     batchSize: number;    // Total number of payslips in the batch
     date: string;          // Date that email was sent (YYYY-MM-DD format)
-    timeSent: string;      // Time that email was sent (including the local timezone)
+    timeSent: string;      // Time that email was sent, UTC ("04:21:53 PM")
     subject: string;       // Email subject line
     successful: boolean;   // Whether the email was sent successfully
     test?: boolean;        // Written in TEST_MODE; never shown outside it
