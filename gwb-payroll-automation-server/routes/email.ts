@@ -54,7 +54,7 @@ router.post('/email/send-payslip', requireAuth, upload.single('file'), async (re
 
     const now = new Date();
     const date = now.toISOString().split('T')[0]; // "YYYY-MM-DD"
-    const timeSent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    const timeSent = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'UTC' }); // UTC, like date
     let success = false;
     // A real test send only goes to TEST_RECIPIENTS; anything else is refused before sending.
     const refused = TEST_LOGIN ? notTestRecipients(to) : [];

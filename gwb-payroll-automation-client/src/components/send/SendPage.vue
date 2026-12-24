@@ -10,9 +10,11 @@ import { DEFAULT_BODY, DEFAULT_SIGNATURE, SIGNATURES } from './signatures';
 import { downloadAll, fileName, generate, londonToday, type Row } from './rows';
 import { sendPayslipEmail } from '../../api/api';
 import { useUserStore } from '../../stores/userStore';
+import { useRouter } from 'vue-router';
 
 const production = useProductionStore();
 const user = useUserStore();
+const router = useRouter();
 
 // Upload
 const file = ref<File | null>(null);
@@ -127,8 +129,8 @@ async function send(list: Row[]) {
     }
   }
   sending.value = false;
-  const failed = list.filter((r) => r.status === 'failed').length;
-  showToast(failed ? `Finished: ${list.length - failed} sent, ${failed} failed` : 'Finished sending');
+  // Show the result in the log. This page stays as it was (kept alive), so failed rows can be retried here.
+  router.push(`/logs/${batchId}`);
 }
 
 function showToast(text: string) {

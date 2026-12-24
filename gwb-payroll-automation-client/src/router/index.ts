@@ -10,7 +10,7 @@ const router = createRouter({
   history: createWebHistory(),
   routes: [
     { path: '/', component: SendPage },
-    { path: '/logs', component: PayslipLogsPage, alias: '/payslip-logs' },
+    { path: '/logs/:batchId?', component: PayslipLogsPage, props: true, alias: '/payslip-logs' },
     { path: '/:rest(.*)*', redirect: '/' },
   ],
 });

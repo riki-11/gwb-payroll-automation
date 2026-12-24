@@ -26,7 +26,7 @@ const logoutUrl = `${import.meta.env.VITE_API_BASE_URL}/auth/logout`;
         <h1>Payslips</h1>
         <nav class="seg" aria-label="Pages">
           <RouterLink to="/" active-class="" exact-active-class="on">Send</RouterLink>
-          <RouterLink to="/logs" active-class="" exact-active-class="on">Logs</RouterLink>
+          <RouterLink to="/logs" active-class="" :class="{ on: $route.path.startsWith('/logs') }">Logs</RouterLink>
         </nav>
         <span class="sp"></span>
         <select v-if="$route.path === '/'" class="inp picker" aria-label="Production" v-model="production.id">
