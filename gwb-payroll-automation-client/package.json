@@ -23,7 +23,7 @@
     "@tiptap/pm": "^2.11.5",
     "@tiptap/starter-kit": "^2.11.5",
     "@tiptap/vue-3": "^2.11.5",
-    "axios": "^1.7.9",
+    "axios": "^1.22.0",
     "body-parser": "^1.20.3",
     "jszip": "^3.10.1",
     "pinia": "^3.0.2",
